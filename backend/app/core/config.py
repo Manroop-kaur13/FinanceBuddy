@@ -2,6 +2,7 @@
 
 from functools import lru_cache
 from typing import Literal
+from uuid import UUID
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -14,6 +15,8 @@ class Settings(BaseSettings):
     jwt_algorithm: Literal["HS256"] = "HS256"
     access_token_expire_minutes: int = 30
     cors_origins: str = "http://localhost:3000,https://finance-buddyai.vercel.app"
+    enable_development_transactions: bool = False
+    development_user_id: UUID | None = None
 
     model_config = SettingsConfigDict(
         env_file=".env",

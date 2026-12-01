@@ -10,6 +10,16 @@ FastAPI backend for the existing FinanceBuddy frontend. It uses PostgreSQL (Neon
 
 All financial records are scoped to the authenticated user. Money values use decimal database columns. Transfers are excluded from income/expense summaries.
 
+## Temporary unauthenticated transaction development mode
+
+The frontend currently has no login page. For local development only, the transaction routes and `GET /api/transactions/accounts` can use a single fixed Aman user. First apply the database migrations, then run the idempotent example-data seed:
+
+```powershell
+python -m scripts.seed_aman_demo
+```
+
+The script reuses a unique existing Aman Sharma record when present; it creates one only when none exists. It seeds the frontend's three accounts and eight example transactions with stable IDs, so repeated runs do not duplicate rows. Copy the printed user UUID into `DEVELOPMENT_USER_ID` in `backend/.env`, and set `ENABLE_DEVELOPMENT_TRANSACTIONS=true` there for local development. Keep the flag false or unset in production. When authentication is restored, remove this development bypass and require the normal authenticated user dependency on every transaction route. Other API modules remain authenticated.
+
 ## Local setup
 
 From this folder in PowerShell:
@@ -33,9 +43,11 @@ uvicorn app.main:app --reload
 
 Interactive API docs are at http://127.0.0.1:8000/docs; health check is `GET /api/health`.
 
+Run the frontend with `npm run dev`. Its transaction adapter defaults to `http://localhost:8000`; set `NEXT_PUBLIC_API_URL` when the backend is hosted elsewhere. Configure the backend `CORS_ORIGINS` with the exact frontend origin.
+
 ## API routes
 
-All business routes except health and registration/login require `Authorization: Bearer <access_token>`. OpenAPI at `/docs` lists request and response fields.
+All business routes except health and registration/login require `Authorization: Bearer <access_token>`, except the explicitly enabled local development transaction routes described above. OpenAPI at `/docs` lists request and response fields.
 
 | Prefix | Functionality |
 |---|---|

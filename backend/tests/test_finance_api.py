@@ -242,7 +242,7 @@ def test_investment_portfolio_uses_saved_prices(client):
     summary = client.get("/api/investments/portfolio", headers=headers)
     assert summary.status_code == 200
     assert summary.json()["total_value"] == "24.00"
-    assert summary.json()["total_gain_loss"] == "4.00"
+    assert Decimal(summary.json()["total_gain_loss"]) == Decimal("4.00")
 
 
 def test_account_balance_and_dashboard_are_database_backed(client):
